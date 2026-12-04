@@ -1,0 +1,1671 @@
+{
+  "info": {
+    "name": "Saathi Field Service API",
+    "_postman_id": "b3c1a2f4-5d6e-4f70-9a8b-1c2d3e4f5a6b",
+    "description": "Demo API for Saathi, the voice co-pilot for field-service technicians.\n\nStart the server with `npm start` (default http://localhost:3000), select the \"Saathi Local\" environment, then run the folders top to bottom, or use Run collection.\n\nVariables: `baseUrl`, `technicianId` (T001 Ravi, T002 Imran, T003 Suresh) and `jobId`. `jobId` accepts the full id (SR-261204-001), the last digits (1, 007) or part of the customer name (meena).\n\nFolder 0 resets the demo data so the whole collection runs cleanly every time.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "technicianId",
+      "value": "T001"
+    },
+    {
+      "key": "jobId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Setup",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset demo data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset"
+              ]
+            },
+            "description": "Restores all jobs to the start of the day."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Technicians",
+      "item": [
+        {
+          "name": "List technicians",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get technician",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "location"
+              ]
+            },
+            "description": "Gemini: update_my_location. Distances and next-job ranking use this position.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 19.1136,\n  \"lng\": 72.8697,\n  \"label\": \"Andheri East service hub\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Day summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "summary"
+              ]
+            },
+            "description": "Gemini: get_day_summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Find work",
+      "item": [
+        {
+          "name": "Today's open jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "requests"
+              ]
+            },
+            "description": "Gemini: list_my_requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Today's jobs incl. completed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/requests?includeClosed=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "includeClosed",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jobs filtered by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/requests?status=assigned,accepted",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "assigned,accepted"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Next best job",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/next-request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "next-request"
+              ]
+            },
+            "description": "Gemini: get_next_request. Ranked by priority, SLA and distance. Saves the job id into the jobId variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);",
+                  "if (body.request) { pm.collectionVariables.set('jobId', body.request.id); if (pm.environment.name) pm.environment.set('jobId', body.request.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Next best job from a given point",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/technicians/{{technicianId}}/next-request?lat=19.1009&lng=72.8494",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "technicians",
+                "{{technicianId}}",
+                "next-request"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "19.1009"
+                },
+                {
+                  "key": "lng",
+                  "value": "72.8494"
+                }
+              ]
+            },
+            "description": "Same as above but ranked from Vile Parle instead of the last known location."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Job details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}"
+              ]
+            },
+            "description": "Gemini: get_request_details"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Job details by customer name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/meena",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "meena"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer location and navigation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "location"
+              ]
+            },
+            "description": "Gemini: get_customer_location. Returns distance, ETA and a Google Maps link."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Work a job",
+      "item": [
+        {
+          "name": "Accept job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "accept"
+              ]
+            },
+            "description": "Gemini: accept_request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "On the way",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/on-the-way",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "on-the-way"
+              ]
+            },
+            "description": "Gemini: mark_on_the_way. Returns a message for the customer with ETA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start work",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "start"
+              ]
+            },
+            "description": "Gemini: start_request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "notes"
+              ]
+            },
+            "description": "Gemini: add_request_note",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"note\": \"MCB rating too low, advised customer to change to 20A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/{{jobId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "{{jobId}}",
+                "complete"
+              ]
+            },
+            "description": "Gemini: complete_request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"resolutionNotes\": \"Replaced run capacitor and cleaned filters. Cooling normal.\",\n  \"partsUsed\": [\n    \"capacitor 45uF\"\n  ],\n  \"amountCollected\": 850,\n  \"customerOtp\": \"4821\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Put another job on hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/3/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "3",
+                "status"
+              ]
+            },
+            "description": "Gemini: update_request_status. A reason in note is required for on_hold.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"status\": \"on_hold\",\n  \"note\": \"Customer not at home\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resume job from hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/3/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "3",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"status\": \"accepted\",\n  \"note\": \"Customer back home\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Gemini tools",
+      "description": "The function declarations for Gemini, and the dispatcher that runs a functionCall exactly as Gemini sends it.",
+      "item": [
+        {
+          "name": "Function declarations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('12 functions', () => pm.expect(pm.response.json().tools[0].functionDeclarations.length).to.eql(12));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: list_my_requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"What are my jobs today?\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"list_my_requests\",\n  \"args\": {\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: get_next_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Agla kaam kya hai?\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"get_next_request\",\n  \"args\": {\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: get_request_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Tell me about Priya's job\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"get_request_details\",\n  \"args\": {\n    \"requestId\": \"priya\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: get_customer_location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Rasta batao\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"get_customer_location\",\n  \"args\": {\n    \"requestId\": \"priya\",\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: accept_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Accept job 2\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"accept_request\",\n  \"args\": {\n    \"requestId\": \"2\",\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: mark_on_the_way",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"I am leaving for job 2\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"mark_on_the_way\",\n  \"args\": {\n    \"requestId\": \"2\",\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: start_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Starting work\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"start_request\",\n  \"args\": {\n    \"requestId\": \"2\",\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: add_request_note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Note: compressor relay replaced\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"add_request_note\",\n  \"args\": {\n    \"requestId\": \"2\",\n    \"note\": \"Compressor relay replaced\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: complete_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Kaam ho gaya, relay badla, 1200 liye\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"complete_request\",\n  \"args\": {\n    \"requestId\": \"2\",\n    \"resolutionNotes\": \"Replaced compressor relay and overload protector\",\n    \"partsUsed\": [\n      \"relay\",\n      \"overload protector\"\n    ],\n    \"amountCollected\": 1200\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: update_request_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Put Rohit's job on hold, waiting for pass\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"update_request_status\",\n  \"args\": {\n    \"requestId\": \"4\",\n    \"status\": \"on_hold\",\n    \"note\": \"Waiting for security pass\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: update_my_location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "Phone GPS update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"update_my_location\",\n  \"args\": {\n    \"technicianId\": \"{{technicianId}}\",\n    \"lat\": 19.1197,\n    \"lng\": 72.8826,\n    \"label\": \"Marol\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tools/call: get_day_summary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "\"Aaj ka hisaab\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"get_day_summary\",\n  \"args\": {\n    \"technicianId\": \"{{technicianId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has speech text', () => pm.expect(body.speech || (body.response && body.response.speech) || body.ok).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Error examples",
+      "description": "Expected failures, showing the error format the voice assistant reads out.",
+      "item": [
+        {
+          "name": "Complete without notes (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/5/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "5",
+                "complete"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Has error code and message', () => { const e = pm.response.json().error; pm.expect(e.code).to.be.a('string'); pm.expect(e.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hold without reason (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/5/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "5",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"on_hold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Has error code and message', () => { const e = pm.response.json().error; pm.expect(e.code).to.be.a('string'); pm.expect(e.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restart a completed job (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "1",
+                "start"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Has error code and message', () => { const e = pm.response.json().error; pm.expect(e.code).to.be.a('string'); pm.expect(e.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown job (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/SR-000000-999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "requests",
+                "SR-000000-999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Has error code and message', () => { const e = pm.response.json().error; pm.expect(e.code).to.be.a('string'); pm.expect(e.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown tool (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "call"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"fly_drone\",\n  \"args\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Has error code and message', () => { const e = pm.response.json().error; pm.expect(e.code).to.be.a('string'); pm.expect(e.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
