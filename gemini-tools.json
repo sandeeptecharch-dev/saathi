@@ -1,0 +1,434 @@
+{
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "list_my_requests",
+          "description": "List today's service requests (jobs) assigned to the technician, in slot order, with priority, SLA, area and distance. Use for \"what are my jobs today\", \"kitne kaam hain aaj\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "status": {
+                "type": "string",
+                "description": "Optional filter, one status or comma separated."
+              },
+              "includeClosed": {
+                "type": "boolean",
+                "description": "Also include completed and cancelled jobs. Default false."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Optional current latitude of the technician. Omit to use the last known location."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Optional current longitude of the technician. Omit to use the last known location."
+              }
+            },
+            "required": [
+              "technicianId"
+            ]
+          }
+        },
+        {
+          "name": "get_next_request",
+          "description": "Pick the single best job to do next, ranked by priority, SLA urgency and distance from the technician. If a job is already in progress or on the way, returns that one. Use for \"what next\", \"agla kaam kya hai\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Optional current latitude of the technician. Omit to use the last known location."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Optional current longitude of the technician. Omit to use the last known location."
+              }
+            },
+            "required": [
+              "technicianId"
+            ]
+          }
+        },
+        {
+          "name": "get_request_details",
+          "description": "Full details of one job: appliance, issue, customer, address, landmark, dispatcher notes, history, allowed next statuses.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "get_customer_location",
+          "description": "Customer address, landmark, phone, distance and travel time from the technician, and a Google Maps navigation link. Use for \"where is the customer\", \"rasta batao\", \"how far\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Optional current latitude of the technician. Omit to use the last known location."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Optional current longitude of the technician. Omit to use the last known location."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "accept_request",
+          "description": "Technician accepts an assigned job.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "note": {
+                "type": "string",
+                "description": "Optional short note in the technician's own words."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "mark_on_the_way",
+          "description": "Mark that the technician has left for the customer. Accepts the job if needed and returns a message for the customer with the ETA.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "note": {
+                "type": "string",
+                "description": "Optional short note in the technician's own words."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "start_request",
+          "description": "Start work on site. Only one job can be in progress at a time.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "note": {
+                "type": "string",
+                "description": "Optional short note in the technician's own words."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "complete_request",
+          "description": "Close a job with what was done. Use for \"kaam ho gaya\", \"job done, replaced capacitor, collected 850\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "resolutionNotes": {
+                "type": "string",
+                "description": "What was found and fixed, in a sentence."
+              },
+              "partsUsed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional parts replaced, for example [\"capacitor 45uF\", \"gas top-up\"]."
+              },
+              "amountCollected": {
+                "type": "number",
+                "description": "Optional amount collected from the customer in rupees."
+              },
+              "customerOtp": {
+                "type": "string",
+                "description": "Optional 4-digit happy code from the customer."
+              }
+            },
+            "required": [
+              "requestId",
+              "resolutionNotes"
+            ]
+          }
+        },
+        {
+          "name": "update_request_status",
+          "description": "Set any other status, for example put a job on hold (needs a reason in note) or resume it. Statuses: assigned, accepted, en_route, in_progress, on_hold, completed, cancelled.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "assigned",
+                  "accepted",
+                  "en_route",
+                  "in_progress",
+                  "on_hold",
+                  "completed",
+                  "cancelled"
+                ],
+                "description": "New status."
+              },
+              "note": {
+                "type": "string",
+                "description": "Reason or remark. Required for on_hold, for example \"customer not home\" or \"waiting for part\"."
+              }
+            },
+            "required": [
+              "requestId",
+              "status"
+            ]
+          }
+        },
+        {
+          "name": "add_request_note",
+          "description": "Save a voice note against a job without changing its status.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "note": {
+                "type": "string",
+                "description": "The note text."
+              }
+            },
+            "required": [
+              "requestId",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_day_summary",
+          "description": "Summary of the technician's day: jobs done, open, past SLA, amount collected. Use for \"how is my day\", \"aaj ka hisaab\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              }
+            },
+            "required": [
+              "technicianId"
+            ]
+          }
+        },
+        {
+          "name": "update_my_location",
+          "description": "Update the technician's current GPS location, used for distance and next-job ranking.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Latitude."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Longitude."
+              },
+              "label": {
+                "type": "string",
+                "description": "Optional place name."
+              }
+            },
+            "required": [
+              "technicianId",
+              "lat",
+              "lng"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "endpoints": {
+    "list_my_requests": {
+      "method": "GET",
+      "path": "/api/technicians/{technicianId}/requests",
+      "query": [
+        "status",
+        "includeClosed",
+        "lat",
+        "lng"
+      ]
+    },
+    "get_next_request": {
+      "method": "GET",
+      "path": "/api/technicians/{technicianId}/next-request",
+      "query": [
+        "lat",
+        "lng"
+      ]
+    },
+    "get_request_details": {
+      "method": "GET",
+      "path": "/api/requests/{requestId}",
+      "query": [
+        "technicianId"
+      ]
+    },
+    "get_customer_location": {
+      "method": "GET",
+      "path": "/api/requests/{requestId}/location",
+      "query": [
+        "technicianId",
+        "lat",
+        "lng"
+      ]
+    },
+    "accept_request": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/accept",
+      "body": [
+        "technicianId",
+        "note"
+      ]
+    },
+    "mark_on_the_way": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/on-the-way",
+      "body": [
+        "technicianId",
+        "note"
+      ]
+    },
+    "start_request": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/start",
+      "body": [
+        "technicianId",
+        "note"
+      ]
+    },
+    "complete_request": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/complete",
+      "body": [
+        "technicianId",
+        "resolutionNotes",
+        "partsUsed",
+        "amountCollected",
+        "customerOtp"
+      ]
+    },
+    "update_request_status": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/status",
+      "body": [
+        "technicianId",
+        "status",
+        "note"
+      ]
+    },
+    "add_request_note": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/notes",
+      "body": [
+        "technicianId",
+        "note"
+      ]
+    },
+    "get_day_summary": {
+      "method": "GET",
+      "path": "/api/technicians/{technicianId}/summary"
+    },
+    "update_my_location": {
+      "method": "PUT",
+      "path": "/api/technicians/{technicianId}/location",
+      "body": [
+        "lat",
+        "lng",
+        "label"
+      ]
+    }
+  }
+}

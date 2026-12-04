@@ -1,0 +1,17 @@
+{
+  "name": "saathi-demo",
+  "version": "1.0.0",
+  "description": "Saathi field-service demo: Node.js API + mobile web app, designed as tool targets for Gemini function calling",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/smoke.js",
+    "tools": "node src/tools.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Saathi Field Jobs</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">स</span>
+      <div>
+        <h1>Saathi</h1>
+        <p class="sub" id="clock">Field service co-pilot</p>
+      </div>
+    </div>
+    <select id="tech" aria-label="Technician"></select>
+  </header>
+
+  <main>
+    <section class="summary" id="summary"></section>
+
+    <section class="card next" id="nextCard">
+      <div class="label">Next best job</div>
+      <div id="next">Loading…</div>
+    </section>
+
+    <section>
+      <div class="row between">
+        <h2>Today's jobs</h2>
+        <div class="seg" role="tablist">
+          <button class="on" data-filter="open">Open</button>
+          <button data-filter="all">All</button>
+        </div>
+      </div>
+      <ul class="jobs" id="jobs"></ul>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <h2>My location</h2>
+        <span class="muted small" id="locLabel"></span>
+      </div>
+      <div class="row gap">
+        <button class="btn ghost" id="gps">Use phone GPS</button>
+        <button class="btn ghost" id="hub">Back to hub</button>
+      </div>
+    </section>
+
+    <details class="card console">
+      <summary><h2>Voice tool console</h2><span class="muted small">What Gemini will call</span></summary>
+      <p class="muted small">Pick a function and arguments, exactly as Gemini would send them. The app runs it through <code>POST /api/tools/call</code> and reads the answer aloud.</p>
+      <label>Function <select id="toolName"></select></label>
+      <label>Arguments (JSON) <textarea id="toolArgs" rows="4"></textarea></label>
+      <div class="row gap">
+        <button class="btn" id="runTool">Run</button>
+        <label class="check"><input type="checkbox" id="speak" checked /> Read answer aloud</label>
+      </div>
+      <pre id="toolOut"></pre>
+    </details>
+
+    <p class="foot"><button class="link" id="reset">Reset demo data</button> · <a href="/api/tools" target="_blank">Function declarations JSON</a></p>
+  </main>
+
+  <div class="sheet-bg" id="sheetBg" hidden></div>
+  <section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></section>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
