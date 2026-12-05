@@ -1,3 +1,4 @@
+process.env.VOICE_RATE_LIMIT = '100000';
 // Tests the mic/voice endpoints in both modes:
 //  1. Built-in mode (no Gemini key): typed/recognised text -> keyword parser -> tools, with confirmation.
 //  2. Gemini mode against a mock Gemini server that behaves like generateContent with function calling.

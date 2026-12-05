@@ -22,6 +22,11 @@
   $('#voiceLang').value = v.lang;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Inside a claude.ai artifact the browser mic is blocked; its dictation capability stands in.
+  let dictation = null;
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('dictation').then((d) => { dictation = d; }).catch(() => {});
+  }
 
   // ---------- UI helpers ----------
   function setState(text) { $('#voiceState').textContent = text; }
@@ -123,11 +128,12 @@
       else if (ui.type === 'open_proof') { await openJob(ui.requestId, { focus: 'proof', mode: ui.mode }); sheetShown = true; }
       else if (ui.type === 'navigate') {
         addLink(ui.url, '🧭 Open Google Maps navigation');
-        const w = window.open(ui.url, '_blank', 'noopener');
+        let w = null;
+        if (!window.SAATHI_PROTOTYPE) { try { w = window.open(ui.url, '_blank', 'noopener'); } catch { /* blocked */ } }
         if (!w) setState('Tap "Open Google Maps navigation" to start');
       } else if (ui.type === 'dial') {
-        addLink(ui.tel, `📞 Call ${ui.name || 'customer'}`, true);
-        try { window.location.href = ui.tel; } catch { /* the link stays */ }
+        addLink(ui.tel, `📞 Call ${ui.name || 'customer'} (${ui.tel.replace('tel:', '')})`, true);
+        if (!window.SAATHI_PROTOTYPE) { try { window.location.href = ui.tel; } catch { /* the link stays */ } }
       } else if (ui.type === 'show_list') {
         sheetShown = true;
         closeSheet();
@@ -274,6 +280,30 @@
     v.recognition = rec;
   }
 
+  function startDictation() {
+    let finalText = '';
+    const offs = [];
+    const done = () => { offs.forEach((f) => { try { f(); } catch { /* ignore */ } }); };
+    offs.push(dictation.onPartial(({ text }) => setState(`“${finalText}${text}”`)));
+    offs.push(dictation.onFinal(({ text }) => { finalText += `${text} `; setState(`“${finalText}”`); }));
+    offs.push(dictation.onState(({ state: st }) => {
+      if (st !== 'idle') return;
+      done();
+      v.listening = false;
+      v.stopDictation = null;
+      setMic('idle');
+      if (finalText.trim()) send({ text: finalText.trim() }, finalText.trim());
+      else setState('I did not hear anything. Tap and try again, or tap a phrase below.');
+    }));
+    dictation.start().catch((e) => {
+      done();
+      v.listening = false;
+      setMic('idle');
+      setState(e && e.code === 'not_granted' ? 'Microphone not allowed. Tap a phrase below or type.' : 'Voice is not available here. Tap a phrase below or type.');
+    });
+    v.stopDictation = () => dictation.stop().catch(() => {});
+  }
+
   // ---------- Mic button ----------
   async function onMic() {
     if (v.busy) return;
@@ -282,6 +312,7 @@
 
     if (v.listening) {
       if (v.mode === 'gemini') stopAndSend();
+      else if (v.stopDictation) { setState('Processing…'); v.stopDictation(); }
       else if (v.recognition) { v.listening = false; v.recognition.stop(); setState('Processing…'); }
       return;
     }
@@ -289,9 +320,11 @@
       if (v.mode === 'gemini') {
         await startRecording();
         setState('Listening… tap again when done');
+      } else if (dictation) {
+        startDictation();
       } else {
-        if (!SpeechRec) {
-          setState('This browser has no speech recognition. Use Chrome, or type below.');
+        if (!SpeechRec || window.SAATHI_IN_ARTIFACT) {
+          setState(window.SAATHI_IN_ARTIFACT ? 'Voice input is not available in this view. Tap a phrase below or type.' : 'This browser has no speech recognition. Use Chrome, tap a phrase below, or type.');
           $('#voiceText').focus();
           return;
         }
@@ -317,6 +350,12 @@
     v.lang = e.target.value;
     try { localStorage.setItem('saathi.lang', v.lang); } catch { /* ignore */ }
   });
+  // "Try saying" chips send a phrase exactly as if it had been spoken.
+  document.querySelectorAll('#tryPhrases button').forEach((b) => b.addEventListener('click', () => {
+    if (v.busy) return;
+    const text = b.textContent.trim();
+    send({ text }, `🎤 ${text}`);
+  }));
   $('#voiceForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('#voiceText').value.trim();

@@ -78,8 +78,23 @@ app.get('/api/tools', (req, res) => res.json(geminiTools()));
 app.post('/api/tools/call', handle(({ name, args }) => ({ name, response: callTool(name, args) })));
 
 // Voice assistant (mic button). Gemini key stays on this server.
+// On a public link, a per-visitor limit keeps strangers from using up the Gemini quota.
+const VOICE_LIMIT = Number(process.env.VOICE_RATE_LIMIT) || 20; // turns per minute per visitor
+const voiceHits = new Map();
+function voiceLimit(req, res, next) {
+  const ip = (req.get('x-forwarded-for') || req.ip || '').split(',')[0].trim();
+  const now = Date.now();
+  const hits = (voiceHits.get(ip) || []).filter((t) => now - t < 60000);
+  if (hits.length >= VOICE_LIMIT) {
+    return res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many voice requests. Wait a minute.' }, speech: 'Thoda ruk kar dobara boliye.' });
+  }
+  hits.push(now);
+  voiceHits.set(ip, hits);
+  if (voiceHits.size > 5000) voiceHits.clear();
+  return next();
+}
 app.get('/api/voice/status', handle(voice.status));
-app.post('/api/voice/turn', handle(voice.turn));
+app.post('/api/voice/turn', voiceLimit, handle(voice.turn));
 app.post('/api/voice/confirm', handle(voice.confirm));
 app.post('/api/voice/reset', handle(voice.resetSession));
 

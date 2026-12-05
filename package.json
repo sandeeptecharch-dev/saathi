@@ -8,7 +8,8 @@
     "test": "node test/smoke.js && node test/voice.js",
     "tools": "node src/tools.js",
     "start:https": "node src/server.js --https",
-    "test:voice": "node test/voice.js"
+    "test:voice": "node test/voice.js",
+    "build:prototype": "node prototype/build.js"
   },
   "engines": {
     "node": ">=18"

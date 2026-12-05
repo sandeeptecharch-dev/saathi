@@ -165,10 +165,15 @@ function pick(requestId, technicianId) {
   throw new ApiError(404, 'NO_CURRENT_VISIT', 'You have no open visit right now. Say pending visits to check.');
 }
 
+// The browser-only prototype has no server to serve images, so it inlines them.
+function proofUrl(r, p) {
+  return process.env.INLINE_PROOFS ? `data:${p.mime};base64,${p.data}` : `/api/requests/${r.id}/proofs/${p.id}`;
+}
+
 function proofList(r) {
   return r.proofs.map((p) => ({
     id: p.id, type: p.type, at: p.at,
-    ...(p.data ? { url: `/api/requests/${r.id}/proofs/${p.id}` } : {}),
+    ...(p.data ? { url: proofUrl(r, p) } : {}),
   }));
 }
 
@@ -627,7 +632,7 @@ function addProof({ requestId, technicianId, type, data, otp }) {
   r.proofs.push(proof);
   record(r, r.status, `Customer ${type} added`);
   return {
-    requestId: r.id, proof: { id: proof.id, type, at: proof.at, url: `/api/requests/${r.id}/proofs/${proof.id}` }, proofs: proofList(r),
+    requestId: r.id, proof: { id: proof.id, type, at: proof.at, url: proofUrl(r, proof) }, proofs: proofList(r),
     speech: `${type === 'photo' ? 'Photo' : 'Signature'} saved as customer proof.`,
   };
 }

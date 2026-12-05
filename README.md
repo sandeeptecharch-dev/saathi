@@ -53,7 +53,7 @@ If no visit is named, voice commands act on the current visit (in progress, then
 
 Set `DEMO_DIAL_NUMBER` in `.env` so "call customer" dials your own phone during a demo instead of the made-up customer numbers.
 
-See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for a step-by-step demo.
+See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for a step-by-step demo, and [PROTOTYPE.md](PROTOTYPE.md) to share a no-install prototype link (`npm run build:prototype`) or deploy the live Gemini version to Cloud Run (`Dockerfile` included).
 
 ## Mic button (voice assistant)
 
@@ -254,6 +254,9 @@ src/voice.js      Voice assistant: Gemini calls, confirmations, built-in parser
 public/voice.js   Mic button, WAV recording, speech output
 .env.example      Template for GEMINI_API_KEY and options
 DEMO_SCRIPT.md    Voice commands for each feature, in demo order
+PROTOTYPE.md      Sharing the prototype, Cloud Run deploy, demo-video walkthrough
+prototype/        Browser-only build (one HTML file, no server or key)
+Dockerfile        Container for Cloud Run
 postman/          Postman collection, environment and generator
 gemini-tools.json Generated function declarations
 ```

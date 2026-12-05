@@ -183,7 +183,7 @@ async function openJob(id, opts = {}) {
         <dt>Landmark</dt><dd>${esc(c.landmark)}</dd>
       </dl>
       <div class="map" id="mapSec">
-        <iframe title="Map to ${esc(c.name)}" src="${mapSrc}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        ${window.SAATHI_PROTOTYPE ? miniMap(r, c) : `<iframe title="Map to ${esc(c.name)}" src="${mapSrc}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`}
         <div class="small muted">${r.distanceKm} km · about ${r.etaMinutes} min from you</div>
       </div>
 
@@ -259,6 +259,24 @@ async function openJob(id, opts = {}) {
       $(target).classList.add('flash');
     }
   } catch (e) { toast(e.message, true); }
+}
+
+// Prototype pages cannot embed Google Maps, so they draw a simple route card instead.
+function miniMap(r, c) {
+  return `<a class="minimap" href="${d_nav(r, c)}" target="_blank" rel="noopener" aria-label="Open in Google Maps">
+    <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="320" height="150" fill="var(--map-bg)"/>
+      <path d="M0 40 H320 M0 105 H320 M70 0 V150 M200 0 V150 M260 0 V150" stroke="var(--map-road)" stroke-width="9" fill="none"/>
+      <path d="M0 72 C80 60 140 92 320 80" stroke="var(--map-road)" stroke-width="5" fill="none"/>
+      <path d="M48 118 C90 118 120 105 140 72 S210 40 246 36" stroke="var(--brand)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+      <circle cx="48" cy="118" r="8" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+      <path d="M246 46 c-10-14-14-18-14-24 a14 14 0 0 1 28 0 c0 6-4 10-14 24z" fill="var(--critical)"/><circle cx="246" cy="22" r="5" fill="#fff"/>
+    </svg>
+    <span>${esc(c.landmark)} · tap to open Google Maps</span>
+  </a>`;
+}
+function d_nav(r, c) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}&travelmode=driving`;
 }
 
 // ---------- Proof capture ----------
@@ -430,7 +448,10 @@ document.addEventListener('click', (e) => {
   const callNext = e.target.closest('[data-call-next]');
   if (callNext) {
     api('POST', `/api/requests/${encodeURIComponent(callNext.dataset.callNext)}/call`, { technicianId: state.tech })
-      .then((r) => { window.location.href = r.dialUrl; }).catch((err) => toast(err.message, true));
+      .then((r) => {
+        if (window.SAATHI_PROTOTYPE) toast(`Calling ${r.customerName}: ${r.phone}`);
+        else window.location.href = r.dialUrl;
+      }).catch((err) => toast(err.message, true));
     return;
   }
   const t = e.target.closest('[data-call]');
