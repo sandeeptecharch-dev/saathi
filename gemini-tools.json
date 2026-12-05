@@ -66,16 +66,14 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
                 "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
               }
             },
-            "required": [
-              "requestId"
-            ]
+            "required": []
           }
         },
         {
@@ -86,7 +84,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -101,9 +99,7 @@
                 "description": "Optional current longitude of the technician. Omit to use the last known location."
               }
             },
-            "required": [
-              "requestId"
-            ]
+            "required": []
           }
         },
         {
@@ -114,7 +110,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -125,9 +121,7 @@
                 "description": "Optional short note in the technician's own words."
               }
             },
-            "required": [
-              "requestId"
-            ]
+            "required": []
           }
         },
         {
@@ -138,7 +132,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -149,9 +143,7 @@
                 "description": "Optional short note in the technician's own words."
               }
             },
-            "required": [
-              "requestId"
-            ]
+            "required": []
           }
         },
         {
@@ -162,7 +154,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -173,20 +165,18 @@
                 "description": "Optional short note in the technician's own words."
               }
             },
-            "required": [
-              "requestId"
-            ]
+            "required": []
           }
         },
         {
           "name": "complete_request",
-          "description": "Close a job with what was done. Use for \"kaam ho gaya\", \"job done, replaced capacitor, collected 850\".",
+          "description": "Close a visit with what was done. Customer proof is required: pass customerOtp, or a photo/signature must already be added (if missing, the app opens the proof screen). Use for \"kaam ho gaya\", \"job done, replaced capacitor, collected 850, OTP 4821\".",
           "parameters": {
             "type": "object",
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -209,11 +199,10 @@
               },
               "customerOtp": {
                 "type": "string",
-                "description": "Optional 4-digit happy code from the customer."
+                "description": "The 4-digit code the customer received by SMS, as digits. Counts as customer proof. Needed unless a photo, signature or code was already added."
               }
             },
             "required": [
-              "requestId",
               "resolutionNotes"
             ]
           }
@@ -226,7 +215,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -241,6 +230,7 @@
                   "in_progress",
                   "on_hold",
                   "completed",
+                  "aborted",
                   "cancelled"
                 ],
                 "description": "New status."
@@ -251,7 +241,6 @@
               }
             },
             "required": [
-              "requestId",
               "status"
             ]
           }
@@ -264,7 +253,7 @@
             "properties": {
               "requestId": {
                 "type": "string",
-                "description": "The service request. Accepts the full id (SR-261204-001), just the last digits the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\")."
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
               },
               "technicianId": {
                 "type": "string",
@@ -276,7 +265,6 @@
               }
             },
             "required": [
-              "requestId",
               "note"
             ]
           }
@@ -325,6 +313,225 @@
               "lat",
               "lng"
             ]
+          }
+        },
+        {
+          "name": "get_current_visit",
+          "description": "The visit the technician is on now (in progress, on the way, or accepted): customer name, phone, address, landmark, appliance, issue, warranty, notes. Opens it on screen. Use for \"current customer\", \"is customer ki details\", \"abhi wala kaam\", \"address kya hai\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              }
+            },
+            "required": [
+              "technicianId"
+            ]
+          }
+        },
+        {
+          "name": "get_pending_visits",
+          "description": "Visits not yet started today (assigned, accepted, on hold), in slot order. Shows the pending list on screen. Use for \"pending visits\", \"baaki kaam\", \"kitne bache\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Optional current latitude of the technician. Omit to use the last known location."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Optional current longitude of the technician. Omit to use the last known location."
+              }
+            },
+            "required": [
+              "technicianId"
+            ]
+          }
+        },
+        {
+          "name": "start_navigation",
+          "description": "Open Google Maps turn-by-turn navigation to the customer on the phone. Use for \"navigation start karo\", \"map kholo\", \"le chalo\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "lat": {
+                "type": "number",
+                "description": "Optional current latitude of the technician. Omit to use the last known location."
+              },
+              "lng": {
+                "type": "number",
+                "description": "Optional current longitude of the technician. Omit to use the last known location."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "call_customer",
+          "description": "Open the phone dialer with the customer's number. Use for \"customer ko call karo\", \"phone lagao\", \"dial karo\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "abort_visit",
+          "description": "Abort (close without service) a visit with a reason. Use for \"visit abort karo, customer ghar pe nahi\", \"cancel visit, wrong address\". Different from hold: an aborted visit is closed.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_not_available",
+                  "customer_refused",
+                  "wrong_address",
+                  "part_not_available",
+                  "unsafe_site",
+                  "rescheduled_by_customer",
+                  "other"
+                ],
+                "description": "Reason code."
+              },
+              "details": {
+                "type": "string",
+                "description": "Optional extra words from the technician."
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "hold_visit",
+          "description": "Put a visit on hold with a reason, to come back later today. Use for \"hold karo, part chahiye\", \"customer 1 ghante baad\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why it is on hold, in a few words."
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "resume_visit",
+          "description": "Resume a visit that is on hold.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "note": {
+                "type": "string",
+                "description": "Optional short note in the technician's own words."
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        {
+          "name": "verify_customer_otp",
+          "description": "Check the 4-digit code the customer received by SMS and save it as proof of service. Use for \"OTP 4821 hai\", \"code char aath do ek\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "otp": {
+                "type": "string",
+                "description": "The 4 digits, e.g. \"4821\"."
+              }
+            },
+            "required": [
+              "otp"
+            ]
+          }
+        },
+        {
+          "name": "open_proof_capture",
+          "description": "Open the customer proof screen on the phone: camera for a photo of the finished work, or a signature pad for the customer. Use for \"photo lo\", \"signature lo\", \"proof lena hai\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "The visit (service request). Accepts the full id (SR-261204-001), just the number the technician says (\"1\", \"007\"), or part of the customer name (\"Meena\"). Omit it for the current visit (\"this job\", \"is customer ka\")."
+              },
+              "technicianId": {
+                "type": "string",
+                "description": "Technician id, for example T001. Use the logged-in technician from the conversation context."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "photo",
+                  "signature"
+                ],
+                "description": "What to capture."
+              }
+            },
+            "required": []
           }
         }
       ]
@@ -428,6 +635,76 @@
         "lat",
         "lng",
         "label"
+      ]
+    },
+    "get_current_visit": {
+      "method": "GET",
+      "path": "/api/technicians/{technicianId}/current-visit"
+    },
+    "get_pending_visits": {
+      "method": "GET",
+      "path": "/api/technicians/{technicianId}/pending-visits",
+      "query": [
+        "lat",
+        "lng"
+      ]
+    },
+    "start_navigation": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/navigate",
+      "body": [
+        "technicianId",
+        "lat",
+        "lng"
+      ]
+    },
+    "call_customer": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/call",
+      "body": [
+        "technicianId"
+      ]
+    },
+    "abort_visit": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/abort",
+      "body": [
+        "technicianId",
+        "reason",
+        "details"
+      ]
+    },
+    "hold_visit": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/hold",
+      "body": [
+        "technicianId",
+        "reason"
+      ]
+    },
+    "resume_visit": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/resume",
+      "body": [
+        "technicianId",
+        "note"
+      ]
+    },
+    "verify_customer_otp": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/proofs",
+      "body": [
+        "technicianId",
+        "otp"
+      ],
+      "note": "send { \"type\": \"otp\", \"otp\": \"4821\" }"
+    },
+    "open_proof_capture": {
+      "method": "POST",
+      "path": "/api/requests/{requestId}/proof-capture",
+      "body": [
+        "technicianId",
+        "mode"
       ]
     }
   }

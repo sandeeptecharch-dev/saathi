@@ -5,13 +5,16 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node test/smoke.js",
-    "tools": "node src/tools.js"
+    "test": "node test/smoke.js && node test/voice.js",
+    "tools": "node src/tools.js",
+    "start:https": "node src/server.js --https",
+    "test:voice": "node test/voice.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "selfsigned": "^2.4.1"
   }
 }

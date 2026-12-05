@@ -83,7 +83,34 @@ Your phone and computer must be on the **same Wi-Fi network**.
 
 Note: the "Use phone GPS" button needs a secure connection, so it only works when the app is opened on the computer itself at `localhost`. On the phone over Wi-Fi, everything else works and jobs are measured from the technician's service hub.
 
-## 7. Stop and restart
+## 7. Use the mic button
+
+The round mic button at the bottom right lets you talk to Saathi. Tap it, speak, and tap again (or just stop talking, in built-in mode).
+
+**Without any setup** it uses Chrome's speech recognition and understands common commands such as "agla kaam kya hai", "customer kahan hai", "job 1 shuru karo", "kaam ho gaya, 850 liye", "aaj ka hisaab". Use Chrome for this.
+
+**For full Gemini voice** (any language, natural conversation):
+
+1. Go to https://aistudio.google.com/apikey, sign in with your Google account, and click **Create API key**. Copy it.
+2. In the `saathi-demo` folder, make a copy of `.env.example` and name it `.env`.
+   - Windows: in Command Prompt run `copy .env.example .env`
+   - Mac: in Terminal run `cp .env.example .env`
+3. Open `.env` in Notepad (Windows: `notepad .env`) or TextEdit (Mac: `open -e .env`), and paste your key after `GEMINI_API_KEY=` so the line looks like `GEMINI_API_KEY=AIza...`. Save.
+4. Stop the app (Ctrl + C) and run `npm start` again. The terminal now says **Voice: Gemini**.
+
+Keep the key private: it stays on your computer and is never sent to the phone. Do not share the `.env` file.
+
+Whenever Saathi is about to change a job (accept, start, complete, hold), it asks first. Say "haan" or "yes", or tap **Yes, do it**.
+
+**Mic on your phone:** phones only allow the microphone on secure (https) pages. Start the app with:
+
+```
+npm run start:https
+```
+
+The terminal shows an address like `https://192.168.1.23:3443`. Open it on your phone (same Wi-Fi). You will see a "connection is not private" warning because the certificate is made on your laptop: tap **Advanced** then **Proceed**. Then allow the microphone when asked.
+
+## 8. Stop and restart
 
 - To stop: click in the terminal window and press **Ctrl + C**.
 - To start again later: open a terminal in the folder (step 3) and run `npm start`. No need to run `npm install` again.
@@ -98,6 +125,7 @@ Every restart resets the demo data to the start of the day. You can also click *
 | Use the real time of day | `set DEMO_CLOCK=live && npm start` | `DEMO_CLOCK=live npm start` |
 | Start the demo at 1:45 pm | `set DEMO_CLOCK=13:45 && npm start` | `DEMO_CLOCK=13:45 npm start` |
 | Check every API works | `npm test` | `npm test` |
+| Mic on a phone (https) | `npm run start:https` | `npm run start:https` |
 
 By default the app's clock starts at 9:30 am IST, so the demo looks the same whenever you present it.
 
@@ -128,14 +156,30 @@ Use Command Prompt (`cmd`) instead of PowerShell, or run `npm.cmd start`.
 **The page loads but shows no jobs**
 Look at the terminal for red error text. Press Ctrl + C and run `npm start` again.
 
+**Mic button does nothing or says the microphone needs https**
+On the laptop use `http://localhost:3000`. On a phone use `npm run start:https` and the `https://...:3443` address. If you blocked the microphone earlier, tap the lock icon in the address bar and allow it.
+
+**"This browser has no speech recognition"**
+Without a Gemini key, the mic uses Chrome's speech recognition. Use Chrome, or add a Gemini key (step 7), which works in every browser. You can also type commands in the box.
+
+**"Gemini error 400 ... API key" or "403"**
+The key in `.env` is wrong or was copied with extra characters. Copy it again from AI Studio and restart.
+
+**"Gemini error 404 ... Model not found"**
+Your key cannot use the default model. Add a line `GEMINI_MODEL=gemini-3.6-flash` to `.env` (or another model listed in AI Studio) and restart.
+
+**"Gemini is busy" / "Gemini abhi busy hai" (Gemini error 503 or 429)**
+Gemini's servers are overloaded (503 "high demand") or your free quota is used up (429). You do not need to do anything: Saathi retries, tries backup models, and if they are all busy it keeps working with simple commands for a minute (the badge shows "Gemini busy · simple commands"), then goes back to Gemini by itself. Just tap the mic again.
+
+If it happens a lot, set a less busy main model in `.env`, for example `GEMINI_MODEL=gemini-3.6-flash`, or change the backup list with `GEMINI_FALLBACK_MODELS=gemini-3.6-flash,gemini-3.1-flash-lite`. Use model names your key can see in AI Studio. Restart after editing `.env`. If it is a daily quota (429 all day), wait until the next day or enable billing on the key.
+
 **"Hear it" makes no sound**
 Turn up the volume and make sure the "Read answer aloud" box in the Voice tool console is ticked. Some browsers need one tap on the page before they will speak.
 
 ## Try these during a demo
 
-1. On "Next best job", tap **Go now**, then **Start work**, then **Complete** and fill in what was fixed.
-2. Watch the counters at the top update, and the next job change.
-3. Tap **Hear it** to hear what the voice assistant will say.
-4. Open **Voice tool console** at the bottom, pick `get_next_request`, and tap **Run**. This is exactly the call Gemini will make later.
+Follow **DEMO_SCRIPT.md** in the project folder. It lists what to say for each feature (customer details, map navigation, call, completion with customer proof, hold, abort with reason, next/current/pending visits) and what will happen on screen.
 
-For the full API list and curl examples, see `README.md`.
+Tip: add `DEMO_DIAL_NUMBER=<your mobile>` to `.env` so "call customer" rings your own phone.
+
+To try the API in Postman, import the two files in the `postman` folder (steps in `README.md`). For the full API list and curl examples, see `README.md`.

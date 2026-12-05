@@ -177,6 +177,10 @@ const rawRequests = [
   },
 ];
 
+// Customer "happy code" for each job, in seed order. In a real system it is sent to the
+// customer by SMS; in the demo it is shown on the job screen so you can say it.
+const DEMO_OTPS = ['4821', '7356', '1940', '5583', '2604', '9172', '3418', '6250', '8037', '1765', '4492', '5309'];
+
 function buildData(now = new Date()) {
   const date = todayIST(now);
   const custMap = new Map();
@@ -207,6 +211,9 @@ function buildData(now = new Date()) {
       category: r.category,
       warranty: r.warranty,
       dispatcherNotes: r.notes,
+      customerOtp: DEMO_OTPS[i % DEMO_OTPS.length],
+      proofs: [],
+      abort: null,
       technicianNotes: [],
       history: [{ at: now.toISOString(), status: 'assigned', by: 'dispatcher', note: 'Job assigned' }],
       completion: null,

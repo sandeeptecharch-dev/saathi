@@ -23,14 +23,15 @@
     <section class="summary" id="summary"></section>
 
     <section class="card next" id="nextCard">
-      <div class="label">Next best job</div>
+      <div class="label" id="nextLabel">Next best visit</div>
       <div id="next">Loading…</div>
     </section>
 
     <section>
       <div class="row between">
-        <h2>Today's jobs</h2>
+        <h2 id="jobsTitle">Today's visits</h2>
         <div class="seg" role="tablist">
+          <button data-filter="pending">Pending</button>
           <button class="on" data-filter="open">Open</button>
           <button data-filter="all">All</button>
         </div>
@@ -64,10 +65,47 @@
     <p class="foot"><button class="link" id="reset">Reset demo data</button> · <a href="/api/tools" target="_blank">Function declarations JSON</a></p>
   </main>
 
+  <section class="voice" id="voice" aria-live="polite">
+    <div class="voice-panel" id="voicePanel" hidden>
+      <div class="row between">
+        <span class="badge" id="voiceMode">Voice</span>
+        <div class="row" style="gap:6px">
+          <select id="voiceLang" aria-label="Voice language">
+            <option value="hi-IN">हिंदी</option>
+            <option value="en-IN">English</option>
+            <option value="mr-IN">मराठी</option>
+          </select>
+          <button class="close" id="voiceClose" aria-label="Close voice panel">×</button>
+        </div>
+      </div>
+      <div class="voice-log" id="voiceLog">
+        <p class="muted small">Tap the mic and speak, for example: "customer details batao", "map kholo", "customer ko call karo", "kaam ho gaya, OTP 4821", "visit abort karo, customer ghar pe nahi", "baaki kaam".</p>
+      </div>
+      <div class="confirm" id="voiceConfirm" hidden>
+        <p id="voiceQuestion"></p>
+        <div class="row gap">
+          <button class="btn wide" id="voiceYes">Yes, do it</button>
+          <button class="btn ghost wide" id="voiceNo">No</button>
+        </div>
+      </div>
+      <form class="row" id="voiceForm" style="gap:6px;margin-top:8px">
+        <input type="text" id="voiceText" placeholder="Or type a command" autocomplete="off" />
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+    <div class="voice-bar">
+      <span class="voice-state" id="voiceState">Tap to talk to Saathi</span>
+      <button class="mic" id="mic" aria-label="Talk to Saathi">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+    </div>
+  </section>
+
   <div class="sheet-bg" id="sheetBg" hidden></div>
   <section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></section>
   <div class="toast" id="toast" hidden></div>
 
   <script src="app.js"></script>
+  <script src="voice.js"></script>
 </body>
 </html>

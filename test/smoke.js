@@ -83,9 +83,9 @@ const server = app.listen(0, async () => {
     check('day summary', r.body.byStatus.completed === 1 && r.body.byStatus.on_hold === 1 && r.body.amountCollected === 850);
 
     r = await call('GET', '/api/tools');
-    check('tool declarations', r.body.tools[0].functionDeclarations.length === 12);
+    check('tool declarations', r.body.tools[0].functionDeclarations.length === 21);
 
-    r = await call('POST', '/api/tools/call', { name: 'complete_request', args: { requestId: 'priya', resolutionNotes: 'Cleared drain pump' } });
+    r = await call('POST', '/api/tools/call', { name: 'complete_request', args: { requestId: 'priya', resolutionNotes: 'Cleared drain pump', customerOtp: '2604' } });
     check('tool call complete via name', r.body.response.request.status === 'completed');
 
     r = await call('POST', '/api/tools/call', { name: 'list_my_requests', args: { technicianId: 'T002' } });
@@ -96,6 +96,54 @@ const server = app.listen(0, async () => {
 
     r = await call('GET', '/api/requests/SR-000000-999');
     check('unknown request 404', r.status === 404);
+
+    // ---------- Visit features ----------
+    await call('POST', '/api/reset');
+    r = await call('GET', '/api/technicians/T001/current-visit');
+    check('current visit: none yet, points to next', r.body.request === null && r.body.nextRequestId.endsWith('001'));
+    r = await call('POST', '/api/requests/1/on-the-way');
+    r = await call('GET', '/api/technicians/T001/current-visit');
+    check('1. current visit details', r.body.request.customer.name === 'Meena Deshmukh' && r.body.request.customer.address.includes('Andheri') && r.body.request.warranty && r.body.ui.type === 'open_job');
+    check('customer code never exposed', r.body.request.customerOtp === undefined && !JSON.stringify(r.body).includes('4821'));
+    r = await call('GET', '/api/requests?technicianId=T001'); // unknown route stays 404
+    r = await call('POST', '/api/requests/meena/navigate');
+    check('2. navigation opens Google Maps', r.body.ui.type === 'navigate' && r.body.ui.url.includes('google.com/maps/dir'));
+    r = await call('GET', '/api/requests/1/location');
+    check('2. location shows in-app map', r.body.ui.type === 'show_map');
+    r = await call('POST', '/api/requests/1/call');
+    check('5. call customer gives tel link', r.body.ui.type === 'dial' && r.body.dialUrl.startsWith('tel:+91'));
+    r = await call('POST', '/api/requests/1/start');
+    r = await call('POST', '/api/requests/1/complete', { resolutionNotes: 'Fixed' });
+    check('6. completion without proof is refused and opens proof screen', r.status === 409 && r.body.error.code === 'PROOF_REQUIRED' && r.body.ui.type === 'open_proof');
+    r = await call('POST', '/api/requests/1/proofs', { type: 'otp', otp: '1111' });
+    check('6. wrong customer code rejected', r.status === 400 && r.body.error.code === 'OTP_MISMATCH');
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    r = await call('POST', '/api/requests/1/proofs', { type: 'signature', data: png });
+    check('6. signature saved', r.body.proof.type === 'signature');
+    const img = await fetch(base + r.body.proof.url);
+    check('6. proof image served', img.status === 200 && img.headers.get('content-type') === 'image/png');
+    r = await call('POST', '/api/requests/1/proofs', { type: 'otp', otp: '4821' });
+    check('6. correct customer code verified', r.body.verified === true);
+    r = await call('POST', '/api/requests/1/complete', { resolutionNotes: 'Replaced capacitor', amountCollected: 900 });
+    check('4/6. complete with proof', r.body.request.status === 'completed' && r.body.completion.proof.length === 2 && r.body.completion.customerOtpVerified);
+    r = await call('POST', '/api/requests/2/complete', { resolutionNotes: 'Relay', customerOtp: '7356' });
+    check('6. one-step complete with code', r.body.request.status === 'completed');
+    r = await call('POST', '/api/requests/3/hold', { reason: 'Waiting for drain pipe' });
+    check('4. hold with reason', r.body.request.status === 'on_hold');
+    r = await call('POST', '/api/requests/4/abort', {});
+    check('3. abort needs a reason', r.status === 400);
+    r = await call('POST', '/api/requests/4/abort', { reason: 'customer_not_available', details: 'Office closed' });
+    check('3. abort with reason', r.body.request.status === 'aborted' && r.body.abort.label === 'Customer not available');
+    r = await call('POST', '/api/requests/4/start');
+    check('3. aborted visit is closed', r.status === 409);
+    r = await call('GET', '/api/technicians/T001/pending-visits');
+    check('7. pending visits (incl. on hold)', r.body.count === 3 && r.body.onHold === 1 && r.body.ui.type === 'show_list');
+    r = await call('POST', '/api/requests/3/resume');
+    check('resume from hold', r.body.request.status === 'accepted');
+    r = await call('GET', '/api/technicians/T001/current-visit');
+    check('7. current visit follows the resumed one', r.body.request.id.endsWith('003'));
+    r = await call('GET', '/api/technicians/T001/summary');
+    check('summary counts aborted', r.body.byStatus.aborted === 1 && r.body.byStatus.completed === 2);
 
     console.log(`\n${passed} checks passed`);
     server.close();
